@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Transactions | SmartBank AI</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Transactions CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/transactions.css') }}">
+</head>
+
+
+<body>
+
+    <!-- =========================================
+         PAGE CONTAINER
+    ========================================== -->
+
+    <div class="transactions-page">
+
+
+        <!-- =========================================
+             SIDEBAR
+        ========================================== -->
+
+        <aside class="sidebar">
+
+            <!-- Logo -->
+
+            <div class="sidebar-logo">
+
+                <div class="logo-icon">
+
+                    <i class="fa-solid fa-building-columns"></i>
+
+                </div>
+
+                <h2>SmartBank</h2>
+
+            </div>
+
+
+            <!-- Navigation -->
+
+            <nav class="sidebar-nav">
+
+                <a href="/dashboard"
+                   class="nav-item">
+
+                    <i class="fa-solid fa-chart-line"></i>
+
+                    <span>Dashboard</span>
+
+                </a>
+
+
+                <a href="/transactions"
+                   class="nav-item active">
+
+                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
+
+                    <span>Transactions</span>
+
+                </a>
+
+
+                <a href="/profile"
+                   class="nav-item">
+
+                    <i class="fa-solid fa-user"></i>
+
+                    <span>Profile</span>
+
+                </a>
+
+
+                <a href="/"
+                   class="nav-item">
+
+                    <i class="fa-solid fa-house"></i>
+
+                    <span>Home</span>
+
+                </a>
+
+            </nav>
+
+
+            <!-- Sidebar Bottom -->
+
+            <div class="sidebar-bottom">
+
+                <a href="/logout"
+                   class="nav-item logout">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    <span>Logout</span>
+
+                </a>
+
+            </div>
+
+        </aside>
+
+
+
+        <!-- =========================================
+             MAIN CONTENT
+        ========================================== -->
+
+        <main class="main-content">
+
+
+            <!-- =========================================
+                 TOP BAR
+            ========================================== -->
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <button id="menuBtn"
+                            class="menu-btn">
+
+                        <i class="fa-solid fa-bars"></i>
+
+                    </button>
+
+                    <div>
+
+                        <p class="welcome-text">
+                            SmartBank AI
+                        </p>
+
+                        <h1>
+                            Transactions
+                        </h1>
+
+                    </div>
+
+                </div>
+
+
+                <div class="topbar-right">
+
+                    <!-- Notification -->
+
+                    <button class="notification-btn"
+                            id="notificationBtn">
+
+                        <i class="fa-regular fa-bell"></i>
+
+                        <span class="notification-dot"></span>
+
+                    </button>
+
+
+                    <!-- User -->
+
+                    <div class="user-profile">
+
+                        <div class="user-avatar">
+
+                            <i class="fa-solid fa-user"></i>
+
+                        </div>
+
+                        <div class="user-info">
+
+                            <strong>
+                                User
+                            </strong>
+
+                            <span>
+                                Account Holder
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+
+            <!-- =========================================
+                 PAGE CONTENT
+            ========================================== -->
+
+            <section class="content-area">
+
+
+                <!-- =====================================
+                     BALANCE SUMMARY
+                ====================================== -->
+
+                <div class="summary-grid">
+
+
+                    <!-- Current Balance -->
+
+                    <div class="summary-card balance-card">
+
+                        <div class="summary-icon">
+
+                            <i class="fa-solid fa-wallet"></i>
+
+                        </div>
+
+                        <div class="summary-details">
+
+                            <p>
+                                Current Balance
+                            </p>
+
+                            <h2 id="currentBalance">
+                                ₹0.00
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Money In -->
+
+                    <div class="summary-card income-card">
+
+                        <div class="summary-icon">
+
+                            <i class="fa-solid fa-arrow-down"></i>
+
+                        </div>
+
+                        <div class="summary-details">
+
+                            <p>
+                                Money In
+                            </p>
+
+                            <h2 id="totalIncome">
+                                ₹0.00
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Money Out -->
+
+                    <div class="summary-card expense-card">
+
+                        <div class="summary-icon">
+
+                            <i class="fa-solid fa-arrow-up"></i>
+
+                        </div>
+
+                        <div class="summary-details">
+
+                            <p>
+                                Money Out
+                            </p>
+
+                            <h2 id="totalExpense">
+                                ₹0.00
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Total Transactions -->
+
+                    <div class="summary-card transaction-count-card">
+
+                        <div class="summary-icon">
+
+                            <i class="fa-solid fa-receipt"></i>
+
+                        </div>
+
+                        <div class="summary-details">
+
+                            <p>
+                                Transactions
+                            </p>
+
+                            <h2 id="transactionCount">
+                                0
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =====================================
+                     TRANSACTION TOOLBAR
+                ====================================== -->
+
+                <div class="transaction-toolbar">
+
+
+                    <!-- Search -->
+
+                    <div class="search-box">
+
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Search transactions...">
+
+                    </div>
+
+
+                    <!-- Filter -->
+
+                    <div class="filter-box">
+
+                        <select id="typeFilter">
+
+                            <option value="all">
+                                All Transactions
+                            </option>
+
+                            <option value="deposit">
+                                Deposits
+                            </option>
+
+                            <option value="withdraw">
+                                Withdrawals
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Date Filter -->
+
+                    <div class="filter-box">
+
+                        <select id="dateFilter">
+
+                            <option value="all">
+                                All Dates
+                            </option>
+
+                            <option value="today">
+                                Today
+                            </option>
+
+                            <option value="week">
+                                This Week
+                            </option>
+
+                            <option value="month">
+                                This Month
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Refresh -->
+
+                    <button
+                        class="refresh-btn"
+                        id="refreshBtn">
+
+                        <i class="fa-solid fa-rotate"></i>
+
+                        Refresh
+
+                    </button>
+
+                </div>
+
+
+
+                <!-- =====================================
+                     EXPORT SECTION
+                ====================================== -->
+
+                <div class="export-section">
+
+                    <div class="export-title">
+
+                        <h2>
+                            Transaction History
+                        </h2>
+
+                        <p>
+                            View, search and export your banking transactions.
+                        </p>
+
+                    </div>
+
+
+                    <div class="export-buttons">
+
+                        <button
+                            class="export-btn pdf-btn"
+                            id="exportPdfBtn">
+
+                            <i class="fa-solid fa-file-pdf"></i>
+
+                            Export PDF
+
+                        </button>
+
+
+                        <button
+                            class="export-btn csv-btn"
+                            id="exportCsvBtn">
+
+                            <i class="fa-solid fa-file-csv"></i>
+
+                            Export CSV
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =====================================
+                     TRANSACTION TABLE
+                ====================================== -->
+
+                <div class="transaction-table-container">
+
+                    <div class="table-responsive">
+
+                        <table class="transaction-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>
+                                        Transaction ID
+                                    </th>
+
+                                    <th>
+                                        Date
+                                    </th>
+
+                                    <th>
+                                        Description
+                                    </th>
+
+                                    <th>
+                                        Type
+                                    </th>
+
+                                    <th>
+                                        Amount
+                                    </th>
+
+                                    <th>
+                                        Status
+                                    </th>
+
+                                    <th>
+                                        Action
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody id="transactionTableBody">
+
+                                <!--
+                                    Transactions will be
+                                    inserted here using JavaScript.
+                                -->
+
+                                <tr class="empty-row">
+
+                                    <td colspan="7">
+
+                                        <div class="empty-state">
+
+                                            <i class="fa-solid fa-receipt"></i>
+
+                                            <h3>
+                                                No Transactions Found
+                                            </h3>
+
+                                            <p>
+                                                Your transactions will appear here.
+                                            </p>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =====================================
+                     PAGINATION
+                ====================================== -->
+
+                <div class="pagination"
+                     id="pagination">
+
+                    <button
+                        id="previousBtn"
+                        class="pagination-btn">
+
+                        <i class="fa-solid fa-chevron-left"></i>
+
+                        Previous
+
+                    </button>
+
+
+                    <span id="pageNumber">
+                        Page 1
+                    </span>
+
+
+                    <button
+                        id="nextBtn"
+                        class="pagination-btn">
+
+                        Next
+
+                        <i class="fa-solid fa-chevron-right"></i>
+
+                    </button>
+
+                </div>
+
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+
+    <!-- =========================================
+         TRANSACTION DETAILS MODAL
+    ========================================== -->
+
+    <div class="modal-overlay"
+         id="transactionModal">
+
+
+        <div class="transaction-modal">
+
+
+            <!-- Modal Header -->
+
+            <div class="modal-header">
+
+                <h2>
+                    Transaction Details
+                </h2>
+
+                <button
+                    class="modal-close"
+                    id="modalCloseBtn">
+
+                    <i class="fa-solid fa-xmark"></i>
+
+                </button>
+
+            </div>
+
+
+            <!-- Modal Body -->
+
+            <div class="modal-body">
+
+                <div class="modal-icon">
+
+                    <i class="fa-solid fa-receipt"></i>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span>
+                        Transaction ID
+                    </span>
+
+                    <strong id="modalTransactionId">
+                        -
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span>
+                        Date
+                    </span>
+
+                    <strong id="modalDate">
+                        -
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span>
+                        Description
+                    </span>
+
+                    <strong id="modalDescription">
+                        -
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span>
+                        Type
+                    </span>
+
+                    <strong id="modalType">
+                        -
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span>
+                        Amount
+                    </span>
+
+                    <strong id="modalAmount">
+                        -
+                    </strong>
+
+                </div>
+
+
+                <div class="detail-row">
+
+                    <span>
+                        Status
+                    </span>
+
+                    <strong id="modalStatus">
+                        -
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Modal Footer -->
+
+            <div class="modal-footer">
+
+                <button
+                    class="modal-btn"
+                    id="modalDoneBtn">
+
+                    Done
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================================
+         NOTIFICATION
+    ========================================== -->
+
+    <div class="notification-panel"
+         id="notificationPanel">
+
+        <div class="notification-header">
+
+            <h3>
+                Notifications
+            </h3>
+
+            <button id="closeNotificationBtn">
+
+                <i class="fa-solid fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+        <div class="notification-content">
+
+            <div class="notification-item">
+
+                <i class="fa-solid fa-shield-halved"></i>
+
+                <div>
+
+                    <strong>
+                        Secure Banking
+                    </strong>
+
+                    <p>
+                        Your account is protected.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="notification-item">
+
+                <i class="fa-solid fa-circle-info"></i>
+
+                <div>
+
+                    <strong>
+                        Transactions
+                    </strong>
+
+                    <p>
+                        Your latest transactions are available.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <script src="{{ url_for('static', filename='js/transactions.js') }}"></script>
+
+</body>
+
+</html>
