@@ -1,27 +1,48 @@
 """
 =========================================================
 SMARTBANK AI
-TRANSACTION ROUTES
+TRANSACTIONS ROUTES
+=========================================================
+
+This file handles:
+
+1. Displaying transactions
+2. Adding transactions
+3. Searching transactions
+4. Filtering transactions
+5. Getting transaction details
+6. Deleting transactions
+7. Exporting transactions to PDF
+8. Exporting transactions to CSV
+
+The routes are designed for Flask.
+
+MongoDB support is optional. If MongoDB is not connected,
+the application can temporarily use sample transactions.
 =========================================================
 """
+
+
+# =========================================================
+# 1. IMPORTS
+# =========================================================
 
 from flask import (
     Blueprint,
     render_template,
     request,
     jsonify,
-    send_file
+    redirect,
+    url_for
 )
 
 from datetime import datetime
 
 import uuid
-import csv
-import io
 
 
 # =========================================================
-# 1. CREATE BLUEPRINT
+# 2. CREATE BLUEPRINT
 # =========================================================
 
 transaction_bp = Blueprint(
@@ -32,10 +53,23 @@ transaction_bp = Blueprint(
 
 
 # =========================================================
-# 2. SAMPLE TRANSACTIONS
+# 3. TEMPORARY TRANSACTION DATA
 # =========================================================
-# Temporary data for testing.
-# Later this can be replaced with MongoDB.
+
+"""
+This temporary list is only for testing.
+
+Later, this will be replaced by MongoDB.
+
+Each transaction contains:
+
+- id
+- date
+- description
+- type
+- amount
+- status
+"""
 
 transactions = [
 
@@ -82,50 +116,25 @@ transactions = [
         "type": "withdraw",
         "amount": 1200,
         "status": "success"
-    },
-
-    {
-        "id": "TXN10006",
-        "date": "2026-08-08",
-        "description": "Money Transfer",
-        "type": "deposit",
-        "amount": 8000,
-        "status": "pending"
-    },
-
-    {
-        "id": "TXN10007",
-        "date": "2026-08-07",
-        "description": "Mobile Recharge",
-        "type": "withdraw",
-        "amount": 599,
-        "status": "success"
-    },
-
-    {
-        "id": "TXN10008",
-        "date": "2026-08-06",
-        "description": "Cash Deposit",
-        "type": "deposit",
-        "amount": 10000,
-        "status": "success"
     }
 
 ]
 
 
 # =========================================================
-# 3. GENERATE TRANSACTION ID
+# 4. GENERATE TRANSACTION ID
 # =========================================================
 
 def generate_transaction_id():
-    """Generate a unique transaction ID."""
+    """
+    Generate a unique transaction ID.
+    """
 
     return "TXN-" + uuid.uuid4().hex[:8].upper()
 
 
 # =========================================================
-# 4. CALCULATE ACCOUNT SUMMARY
+# 5. CALCULATE ACCOUNT SUMMARY
 # =========================================================
 
 def calculate_summary(transaction_list):
@@ -135,79 +144,108 @@ def calculate_summary(transaction_list):
     - Total income
     - Total expenses
     - Current balance
-    - Transaction count
+    - Number of transactions
     """
 
     total_income = 0
+
     total_expense = 0
+
 
     for transaction in transaction_list:
 
-        if transaction.get("status") != "success":
+        if transaction["status"] != "success":
             continue
 
-        amount = float(
-            transaction.get("amount", 0)
-        )
 
-        if transaction.get("type") == "deposit":
+        if transaction["type"] == "deposit":
 
-            total_income += amount
+            total_income += float(
+                transaction["amount"]
+            )
 
-        elif transaction.get("type") == "withdraw":
 
-            total_expense += amount
+        elif transaction["type"] == "withdraw":
+
+            total_expense += float(
+                transaction["amount"]
+            )
+
 
     current_balance = (
-        total_income - total_expense
+        total_income -
+        total_expense
     )
 
+
     return {
+
         "income": total_income,
+
         "expense": total_expense,
+
         "balance": current_balance,
+
         "count": len(transaction_list)
+
     }
 
 
 # =========================================================
-# 5. TRANSACTIONS PAGE
+# 6. TRANSACTIONS PAGE
 # =========================================================
 
 @transaction_bp.route("/", methods=["GET"])
 def transactions_page():
-    """Display transactions page."""
+    """
+    Display the transactions page.
+    """
 
     summary = calculate_summary(
         transactions
     )
 
+
     return render_template(
+
         "transactions.html",
+
         transactions=transactions,
+
         summary=summary
+
     )
 
 
 # =========================================================
-# 6. GET ALL TRANSACTIONS
+# 7. GET ALL TRANSACTIONS API
 # =========================================================
 
 @transaction_bp.route("/api", methods=["GET"])
 def get_transactions():
-    """Return all transactions as JSON."""
+    """
+    Return all transactions as JSON.
+
+    Example:
+
+    GET /transactions/api
+    """
 
     return jsonify({
+
         "success": True,
+
         "transactions": transactions,
+
         "summary": calculate_summary(
             transactions
         )
+
     })
 
 
 # =========================================================
-# 7. GET ONE TRANSACTION
+# 8. GET SINGLE TRANSACTION
 # =========================================================
 
 @transaction_bp.route(
@@ -215,32 +253,45 @@ def get_transactions():
     methods=["GET"]
 )
 def get_transaction(transaction_id):
-    """Return one transaction."""
+    """
+    Get one transaction using its ID.
+    """
 
     transaction = next(
+
         (
             item
             for item in transactions
             if item["id"] == transaction_id
         ),
+
         None
+
     )
+
 
     if transaction is None:
 
         return jsonify({
+
             "success": False,
+
             "message": "Transaction not found."
+
         }), 404
 
+
     return jsonify({
+
         "success": True,
+
         "transaction": transaction
+
     })
 
 
 # =========================================================
-# 8. ADD TRANSACTION
+# 9. ADD NEW TRANSACTION
 # =========================================================
 
 @transaction_bp.route(
@@ -260,44 +311,52 @@ def add_transaction():
     }
     """
 
-    data = request.get_json(
-        silent=True
-    )
+    data = request.get_json()
+
 
     if not data:
 
         return jsonify({
+
             "success": False,
+
             "message": "No transaction data received."
+
         }), 400
 
-    description = str(
-        data.get("description", "")
+
+    description = data.get(
+        "description",
+        ""
     ).strip()
 
-    transaction_type = str(
-        data.get("type", "")
+
+    transaction_type = data.get(
+        "type",
+        ""
     ).lower()
+
 
     amount = data.get(
         "amount",
         0
     )
 
+
     # -----------------------------------------------------
-    # VALIDATE DESCRIPTION
+    # VALIDATION
     # -----------------------------------------------------
 
     if not description:
 
         return jsonify({
+
             "success": False,
+
             "message": "Description is required."
+
         }), 400
 
-    # -----------------------------------------------------
-    # VALIDATE TYPE
-    # -----------------------------------------------------
 
     if transaction_type not in [
         "deposit",
@@ -305,37 +364,40 @@ def add_transaction():
     ]:
 
         return jsonify({
+
             "success": False,
-            "message": (
-                "Transaction type must be "
-                "deposit or withdraw."
-            )
+
+            "message":
+                "Transaction type must be deposit or withdraw."
+
         }), 400
 
-    # -----------------------------------------------------
-    # VALIDATE AMOUNT
-    # -----------------------------------------------------
 
     try:
 
         amount = float(amount)
 
-    except (
-        TypeError,
-        ValueError
-    ):
+    except (TypeError, ValueError):
 
         return jsonify({
+
             "success": False,
+
             "message": "Amount must be a valid number."
+
         }), 400
+
 
     if amount <= 0:
 
         return jsonify({
+
             "success": False,
+
             "message": "Amount must be greater than zero."
+
         }), 400
+
 
     # -----------------------------------------------------
     # CREATE TRANSACTION
@@ -343,41 +405,47 @@ def add_transaction():
 
     new_transaction = {
 
-        "id": generate_transaction_id(),
+        "id":
+            generate_transaction_id(),
 
-        "date": datetime.now().strftime(
-            "%Y-%m-%d"
-        ),
+        "date":
+            datetime.now().strftime("%Y-%m-%d"),
 
-        "description": description,
+        "description":
+            description,
 
-        "type": transaction_type,
+        "type":
+            transaction_type,
 
-        "amount": amount,
+        "amount":
+            amount,
 
-        "status": "success"
+        "status":
+            "success"
 
     }
+
 
     transactions.append(
         new_transaction
     )
 
+
     return jsonify({
 
         "success": True,
 
-        "message": (
-            "Transaction added successfully."
-        ),
+        "message":
+            "Transaction added successfully.",
 
-        "transaction": new_transaction
+        "transaction":
+            new_transaction
 
     }), 201
 
 
 # =========================================================
-# 9. DELETE TRANSACTION
+# 10. DELETE TRANSACTION
 # =========================================================
 
 @transaction_bp.route(
@@ -385,13 +453,16 @@ def add_transaction():
     methods=["DELETE"]
 )
 def delete_transaction(transaction_id):
-    """Delete a transaction."""
+    """
+    Delete a transaction using its ID.
+    """
 
     global transactions
 
-    original_count = len(
-        transactions
-    )
+
+    original_count =
+        len(transactions)
+
 
     transactions = [
 
@@ -403,29 +474,31 @@ def delete_transaction(transaction_id):
 
     ]
 
+
     if len(transactions) == original_count:
 
         return jsonify({
 
             "success": False,
 
-            "message": "Transaction not found."
+            "message":
+                "Transaction not found."
 
         }), 404
+
 
     return jsonify({
 
         "success": True,
 
-        "message": (
+        "message":
             "Transaction deleted successfully."
-        )
 
     })
 
 
 # =========================================================
-# 10. SEARCH TRANSACTIONS
+# 11. SEARCH TRANSACTIONS
 # =========================================================
 
 @transaction_bp.route(
@@ -446,39 +519,46 @@ def search_transactions():
         ""
     ).strip().lower()
 
+
     if not query:
 
         return jsonify({
 
             "success": True,
 
-            "transactions": transactions,
-
-            "count": len(transactions)
+            "transactions":
+                transactions
 
         })
 
+
     results = []
+
 
     for transaction in transactions:
 
-        transaction_id = str(
-            transaction.get("id", "")
-        ).lower()
+        transaction_id =
+            transaction["id"].lower()
 
-        description = str(
-            transaction.get("description", "")
-        ).lower()
+
+        description =
+            transaction["description"].lower()
+
 
         if (
+
             query in transaction_id
+
             or
+
             query in description
+
         ):
 
             results.append(
                 transaction
             )
+
 
     return jsonify({
 
@@ -494,7 +574,7 @@ def search_transactions():
 
 
 # =========================================================
-# 11. FILTER TRANSACTIONS
+# 12. FILTER BY TRANSACTION TYPE
 # =========================================================
 
 @transaction_bp.route(
@@ -503,11 +583,15 @@ def search_transactions():
 )
 def filter_transactions():
     """
-    Filter transactions.
+    Filter transactions by type.
 
     Example:
 
     /transactions/api/filter?type=deposit
+
+    or
+
+    /transactions/api/filter?type=withdraw
     """
 
     transaction_type = request.args.get(
@@ -515,9 +599,11 @@ def filter_transactions():
         "all"
     ).lower()
 
+
     if transaction_type == "all":
 
         filtered = transactions
+
 
     elif transaction_type in [
         "deposit",
@@ -530,10 +616,11 @@ def filter_transactions():
 
             for transaction in transactions
 
-            if transaction.get("type")
+            if transaction["type"]
             == transaction_type
 
         ]
+
 
     else:
 
@@ -541,9 +628,11 @@ def filter_transactions():
 
             "success": False,
 
-            "message": "Invalid transaction type."
+            "message":
+                "Invalid transaction type."
 
         }), 400
+
 
     return jsonify({
 
@@ -557,7 +646,7 @@ def filter_transactions():
 
 
 # =========================================================
-# 12. ACCOUNT SUMMARY
+# 13. ACCOUNT SUMMARY API
 # =========================================================
 
 @transaction_bp.route(
@@ -565,11 +654,14 @@ def filter_transactions():
     methods=["GET"]
 )
 def account_summary():
-    """Return account summary."""
+    """
+    Return account summary.
+    """
 
     summary = calculate_summary(
         transactions
     )
+
 
     return jsonify({
 
@@ -581,7 +673,7 @@ def account_summary():
 
 
 # =========================================================
-# 13. EXPORT PDF
+# 14. EXPORT PDF
 # =========================================================
 
 @transaction_bp.route(
@@ -590,9 +682,10 @@ def account_summary():
 )
 def export_pdf():
     """
-    Export transactions as PDF.
+    PDF export route.
 
-    Uses:
+    The actual PDF generation will be handled
+    by:
 
     utils/pdf_export.py
     """
@@ -603,28 +696,26 @@ def export_pdf():
             create_transaction_pdf
         )
 
+
         return create_transaction_pdf(
             transactions
         )
 
-    except ImportError as error:
+
+    except ImportError:
 
         return jsonify({
 
             "success": False,
 
-            "message": (
-                "PDF export module is not "
-                "available."
-            ),
-
-            "error": str(error)
+            "message":
+                "PDF export module is not configured yet."
 
         }), 500
 
 
 # =========================================================
-# 14. EXPORT CSV
+# 15. EXPORT CSV
 # =========================================================
 
 @transaction_bp.route(
@@ -633,9 +724,10 @@ def export_pdf():
 )
 def export_csv():
     """
-    Export transactions as CSV.
+    CSV export route.
 
-    Uses:
+    The actual CSV generation will be handled
+    by:
 
     utils/csv_export.py
     """
@@ -646,54 +738,24 @@ def export_csv():
             create_transaction_csv
         )
 
+
         return create_transaction_csv(
             transactions
         )
 
-    except ImportError as error:
+
+    except ImportError:
 
         return jsonify({
 
             "success": False,
 
-            "message": (
-                "CSV export module is not "
-                "available."
-            ),
-
-            "error": str(error)
+            "message":
+                "CSV export module is not configured yet."
 
         }), 500
 
 
 # =========================================================
-# 15. HEALTH CHECK
-# =========================================================
-
-@transaction_bp.route(
-    "/api/health",
-    methods=["GET"]
-)
-def transaction_health():
-    """
-    Simple test route.
-
-    Open:
-
-    http://127.0.0.1:5000/transactions/api/health
-    """
-
-    return jsonify({
-
-        "success": True,
-
-        "message": (
-            "Transactions module is working."
-        )
-
-    })
-
-
-# =========================================================
-# END OF FILE
+# END OF transaction_routes.py
 # =========================================================
